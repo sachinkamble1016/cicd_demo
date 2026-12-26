@@ -1,0 +1,38 @@
+# Workflow name displayed in the GitHub Actions tab
+name: Deploy to EC2
+# This section defines when the workflow should execute
+on:
+  # Start the workflow whenever code is pushed to GitHub
+  push:
+    # Run this workflow only when code is pushed to main branch
+    branches:
+      - main # Change to master if your repository uses master
+# Jobs define the tasks that GitHub Actions must perform
+jobs:
+  # Job name
+  deploy:
+    # Run this job on a GitHub-hosted Ubuntu machine
+    runs-on: ubuntu-latest
+    # Steps are individual tasks executed one by one
+    steps:
+      # Step 1: Download the latest source code from GitHub
+      - name: Checkout Code
+        # actions/checkout downloads the repository code
+        uses: actions/checkout@v3
+      # Step 2: Copy the HTML file to the EC2 server using SCP
+      - name: Copy files via SCP
+        # appleboy/scp-action copies files through SSH/SCP
+        uses: appleboy/scp-action@v0.1.7
+        # Pass the EC2 connection details using GitHub Secrets
+        with:
+          # Public IP address or DNS name of the EC2 instance
+          host: ${{ secrets.EC2_HOST }}
+          # EC2 login username (Amazon Linux 2 uses ec2-user)
+          username: ${{ secrets.EC2_USER }}
+          # Private SSH key stored securely in GitHub Secrets
+          key: ${{ secrets.EC2_KEY }}
+          # File to copy from the GitHub repository
+          source: "index.html"
+
+          # Destination directory on the EC2 server
+          target: "/var/www/html"
